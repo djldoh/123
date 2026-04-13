@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务悬赏平台</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+    }
+
+    /* 登录注册弹窗 */
+    .auth-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .auth-box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .auth-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2d8cf0;
+    }
+
+    .input-item {
+      margin-bottom: 15px;
+    }
+
+    .input-item input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 12px;
+      background: #2d8cf0;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .auth-btn:hover {
+      background: #1b74d0;
+    }
+
+    .switch-text {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+      color: #666;
+      cursor: pointer;
+    }
+
+    .switch-text span {
+      color: #2d8cf0;
+    }
+
+    /* 顶部导航 */
+    .navbar {
+      background: white;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 99;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2d8cf0;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 25px;
+    }
+
+    .nav-menu a {
+      text-decoration: none;
+      color: #333;
+      font-size: 15px;
+      padding: 8px 0;
+    }
+
+    .nav-menu a.active {
+      color: #2d8cf0;
+      border-bottom: 2px solid #2d8cf0;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #2d8cf0;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    /* 卡片样式 */
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 按钮 */
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: #2d8cf0;
+      color: white;
+    }
+
+    .btn-success {
+      background: #00c48c;
+      color: white;
+    }
+
+    .btn-warning {
+      background: #ff9500;
+      color: white;
+    }
+
+    /* 任务大厅 */
+    .task-filter {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .task-filter select, .task-filter input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+
+    .task-item {
+      border-bottom: 1px solid #f0f0f0;
+      padding: 15px 0;
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .task-title {
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .task-reward {
+      color: #ff4d4f;
+      font-weight: bold;
+    }
+
+    .task-desc {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .task-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #999;
+    }
+
+    /* 发布任务 */
+    .publish-form .form-item {
+      margin-bottom: 15px;
+    }
+
+    .form-item label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .form-item input, .form-item textarea, .form-item select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .form-item textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    /* 个人中心 */
+    .user-home {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 20px;
+    }
+
+    .user-sidebar {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      height: fit-content;
+    }
+
+    .sidebar-avatar {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .sidebar-avatar .avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #2d8cf0;
+      color: white;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+    }
+
+    .sidebar-menu {
+      margin-top: 20px;
+    }
+
+    .sidebar-menu div {
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .sidebar-menu div.active {
+      background: #e8f3ff;
+      color: #2d8cf0;
+    }
+
+    /* 评价页面 */
+    .star {
+      color: #ffc107;
+      font-size: 20px;
+      margin-right: 5px;
+      cursor: pointer;
+    }
+
+    /* 隐藏类 */
+    .hide {
+      display: none !important;
+    }
+
+    /* 消息提示 */
+    .msg {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      padding: 12px 20px;
+      background: white;
+      border-left: 4px solid #2d8cf0;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      border-radius: 6px;
+      z-index: 1000;
+      animation: slideIn 0.3s;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 登录注册弹窗 -->
+<div id="authModal" class="auth-modal">
+  <div class="auth-box">
+    <div id="loginBox">
+      <h2>账号登录</h2>
+      <div class="input-item">
+        <input type="text" id="loginUser" placeholder="请输入用户名">
+      </div>
+      <div class="input-item">
+        <input type="password" id="loginPwd" placeholder="请输入密码">
+      </div>
+      <button class="auth-btn" onclick="login()">登录</button>
+      <div class="switch-text">没有账号？<span onclick="switchBox('register')">立即注册</span></div>
+    </div>
+
+    <div id="registerBox" class="hide">
+      <h2>账号注册</h2>
+      <div class="input-item">
+        <input type="text" id="regUser" placeholder="请输入用户名">
+      </div>
+      <div class="input-item">
+        <input type="password" id="regPwd" placeholder="请输入密码">
+      </div>
+      <button class="auth-btn" onclick="register()">注册</button>
+      <div class="switch-text">已有账号？<span onclick="switchBox('login')">立即登录</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 顶部导航 -->
+<div class="navbar hide" id="navbar">
+  <div class="logo">任务悬赏平台</div>
+  <div class="nav-menu">
+    <a href="#" onclick="showPage('taskHall')" class="active">任务大厅</a>
+    <a href="#" onclick="showPage('publish')">发布任务</a>
+    <a href="#" onclick="showPage('my')">个人中心</a>
+  </div>
+  <div class="user-info">
+    <div id="msgTip" style="color: #ff4d4f;display:none;">🔔</div>
+    <div class="user-avatar" onclick="showPage('my')">U</div>
+  </div>
+</div>
+
+<!-- 主内容 -->
+<div class="container hide" id="mainContainer">
+  <!-- 任务大厅 -->
+  <div id="taskHallPage">
+    <div class="card">
+      <div class="card-title">
+        <span>任务大厅</span>
+      </div>
+      <div class="task-filter">
+        <select id="taskType">
+          <option value="all">全部分类</option>
+          <option value="数据">数据任务</option>
+          <option value="设计">设计任务</option>
+          <option value="文案">文案任务</option>
+          <option value="其他">其他任务</option>
+        </select>
+        <select id="taskStatus">
+          <option value="all">全部状态</option>
+          <option value="待接单">待接单</option>
+          <option value="进行中">进行中</option>
+          <option value="已完成">已完成</option>
+        </select>
+        <input type="text" id="searchTask" placeholder="搜索任务关键词">
+        <button class="btn btn-primary" onclick="filterTask()">搜索</button>
+      </div>
+      <div id="taskList"></div>
+    </div>
+  </div>
+
+  <!-- 发布任务 -->
+  <div id="publishPage" class="hide">
+    <div class="card">
+      <div class="card-title">发布新任务</div>
+      <div class="publish-form">
+        <div class="form-item">
+          <label>任务标题</label>
+          <input type="text" id="taskTitle" placeholder="请输入任务标题">
+        </div>
+        <div class="form-item">
+          <label>任务分类</label>
+          <select id="taskCategory">
+            <option value="数据">数据任务</option>
+            <option value="设计">设计任务</option>
+            <option value="文案">文案任务</option>
+            <option value="其他">其他任务</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>任务描述</label>
+          <textarea id="taskDesc" placeholder="详细描述任务要求"></textarea>
+        </div>
+        <div class="form-item">
+          <label>任务赏金（元）</label>
+          <input type="number" id="taskReward" placeholder="请输入任务赏金">
+        </div>
+        <button class="btn btn-primary" onclick="publishTask()">发布任务</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 个人中心 -->
+  <div id="myPage" class="hide">
+    <div class="user-home">
+      <div class="user-sidebar">
+        <div class="sidebar-avatar">
+          <div class="avatar" id="sidebarAvatar">U</div>
+          <div id="sidebarName">用户名</div>
+        </div>
+        <div class="sidebar-menu">
+          <div class="active" onclick="switchUserMenu('myPublish')">我发布的任务</div>
+          <div onclick="switchUserMenu('myReceive')">我承接的任务</div>
+          <div onclick="switchUserMenu('myInfo')">个人资料</div>
+          <div onclick="logout()">退出登录</div>
+        </div>
+      </div>
+      <div class="user-content">
+        <!-- 我发布的任务 -->
+        <div id="myPublishPage">
+          <div class="card">
+            <div class="card-title">我发布的任务</div>
+            <div id="myPublishList"></div>
+          </div>
+        </div>
+        <!-- 我承接的任务 -->
+        <div id="myReceivePage" class="hide">
+          <div class="card">
+            <div class="card-title">我承接的任务</div>
+            <div id="myReceiveList"></div>
+          </div>
+        </div>
+        <!-- 个人资料 -->
+        <div id="myInfoPage" class="hide">
+          <div class="card">
+            <div class="card-title">个人资料</div>
+            <div class="form-item">
+              <label>用户名</label>
+              <input type="text" id="infoName" readonly>
+            </div>
+            <div class="form-item">
+              <label>实名认证</label>
+              <button class="btn btn-warning">去认证</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评价页面 -->
+  <div id="evaluatePage" class="hide">
+    <div class="card">
+      <div class="card-title">完成评价</div>
+      <div id="evaluateTaskInfo"></div>
+      <div class="form-item">
+        <label>星级评价</label>
+        <div>
+          <span class="star" onclick="setStar(1)">★</span>
+          <span class="star" onclick="setStar(2)">★</span>
+          <span class="star" onclick="setStar(3)">★</span>
+          <span class="star" onclick="setStar(4)">★</span>
+          <span class="star" onclick="setStar(5)">★</span>
+        </div>
+      </div>
+      <div class="form-item">
+        <label>评价内容</label>
+        <textarea id="evaluateContent" placeholder="请输入评价内容"></textarea>
+      </div>
+      <button class="btn btn-success" onclick="submitEvaluate()">提交评价</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 全局变量
+  let currentUser = null;
+  let currentStar = 0;
+  let currentEvaluateTaskId = null;
+
+  // 切换登录注册
+  function switchBox(type) {
+    if (type === 'login') {
+      document.getElementById('loginBox').classList.remove('hide');
+      document.getElementById('registerBox').classList.add('hide');
+    } else {
+      document.getElementById('loginBox').classList.add('hide');
+      document.getElementById('registerBox').classList.remove('hide');
+    }
+  }
+
+  // 注册
+  function register() {
+    let user = document.getElementById('regUser').value.trim();
+    let pwd = document.getElementById('regPwd').value.trim();
+    if (!user || !pwd) {
+      showMsg('请输入用户名和密码');
+      return;
+    }
+    let users = JSON.parse(localStorage.getItem('users') || '[]');
+    if (users.some(item => item.user === user)) {
+      showMsg('用户名已存在');
+      return;
+    }
+    users.push({ user, pwd });
+    localStorage.setItem('users', JSON.stringify(users));
+    showMsg('注册成功，请登录');
+    switchBox('login');
+  }
+
+  // 登录
+  function login() {
+    let user = document.getElementById('loginUser').value.trim();
+    let pwd = document.getElementById('loginPwd').value.trim();
+    if (!user || !pwd) {
+      showMsg('请输入用户名和密码');
+      return;
+    }
+    let users = JSON.parse(localStorage.getItem('users') || '[]');
+    let target = users.find(item => item.user === user && item.pwd === pwd);
+    if (!target) {
+      showMsg('账号或密码错误');
+      return;
+    }
+    currentUser = user;
+    localStorage.setItem('currentUser', currentUser);
+    document.getElementById('authModal').classList.add('hide');
+    document.getElementById('navbar').classList.remove('hide');
+    document.getElementById('mainContainer').classList.remove('hide');
+    document.getElementById('sidebarAvatar').innerText = user.charAt(0);
+    document.getElementById('sidebarName').innerText = user;
+    document.getElementById('infoName').value = user;
+    showMsg('登录成功');
+    renderTaskHall();
+  }
+
+  // 退出登录
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem('currentUser');
+    location.reload();
+  }
+
+  // 切换页面
+  function showPage(page) {
+    document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+    document.querySelectorAll('.nav-menu a').forEach((a, index) => {
+      if (index === ['taskHall', 'publish', 'my'].indexOf(page)) {
+        a.classList.add('active');
+      }
+    });
+    document.getElementById('taskHallPage').classList.add('hide');
+    document.getElementById('publishPage').classList.add('hide');
+    document.getElementById('myPage').classList.add('hide');
+    document.getElementById('evaluatePage').classList.add('hide');
+    if (page === 'taskHall') {
+      document.getElementById('taskHallPage').classList.remove('hide');
+      renderTaskHall();
+    } else if (page === 'publish') {
+      document.getElementById('publishPage').classList.remove('hide');
+    } else if (page === 'my') {
+      document.getElementById('myPage').classList.remove('hide');
+      switchUserMenu('myPublish');
+    } else if (page === 'evaluate') {
+      document.getElementById('evaluatePage').classList.remove('hide');
+    }
+  }
+
+  // 个人中心菜单切换
+  function switchUserMenu(menu) {
+    document.querySelectorAll('.sidebar-menu div').forEach(item => item.classList.remove('active'));
+    document.querySelector(`.sidebar-menu div:nth-child(${['myPublish', 'myReceive', 'myInfo'].indexOf(menu) + 1})`).classList.add('active');
+    document.getElementById('myPublishPage').classList.add('hide');
+    document.getElementById('myReceivePage').classList.add('hide');
+    document.getElementById('myInfoPage').classList.add('hide');
+    if (menu === 'myPublish') {
+      document.getElementById('myPublishPage').classList.remove('hide');
+      renderMyPublish();
+    } else if (menu === 'myReceive') {
+      document.getElementById('myReceivePage').classList.remove('hide');
+      renderMyReceive();
+    } else if (menu === 'myInfo') {
+      document.getElementById('myInfoPage').classList.remove('hide');
+    }
+  }
+
+  // 发布任务
+  function publishTask() {
+    let title = document.getElementById('taskTitle').value.trim();
+    let category = document.getElementById('taskCategory').value;
+    let desc = document.getElementById('taskDesc').value.trim();
+    let reward = document.getElementById('taskReward').value.trim();
+    if (!title || !desc || !reward) {
+      showMsg('请完善任务信息');
+      return;
+    }
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let task = {
+      id: Date.now(),
+      title,
+      category,
+      desc,
+      reward,
+      publisher: currentUser,
+      receiver: '',
+      status: '待接单',
+      createTime: new Date().toLocaleString()
+    };
+    tasks.unshift(task);
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    showMsg('任务发布成功');
+    showPage('taskHall');
+  }
+
+  // 渲染任务大厅
+  function renderTaskHall() {
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let html = '';
+    tasks.forEach(task => {
+      html += `
+            <div class="task-item">
+                <div class="task-header">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-reward">¥${task.reward}</div>
+                </div>
+                <div class="task-desc">${task.desc}</div>
+                <div class="task-footer">
+                    <div>分类：${task.category} | 发布人：${task.publisher}</div>
+                    <div>
+                        <span style="color:${task.status==='待接单'?'#2d8cf0':task.status==='进行中'?'#ff9500':'#00c48c'}">${task.status}</span>
+                        ${task.status === '待接单' ? `<button class="btn btn-success btn-sm" onclick="receiveTask(${task.id})">立即接单</button>` : ''}
+                    </div>
+                </div>
+            </div>
+            `;
+    });
+    document.getElementById('taskList').innerHTML = html || '<div style="text-align:center;padding:20px;color:#999;">暂无任务</div>';
+  }
+
+  // 接单
+  function receiveTask(id) {
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let index = tasks.findIndex(t => t.id === id);
+    if (index === -1) return;
+    if (tasks[index].publisher === currentUser) {
+      showMsg('不能接自己的任务');
+      return;
+    }
+    tasks[index].status = '进行中';
+    tasks[index].receiver = currentUser;
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    showMsg('接单成功，快去完成吧');
+    renderTaskHall();
+  }
+
+  // 渲染我发布的任务
+  function renderMyPublish() {
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let myTasks = tasks.filter(t => t.publisher === currentUser);
+    let html = '';
+    myTasks.forEach(task => {
+      html += `
+            <div class="task-item">
+                <div class="task-header">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-reward">¥${task.reward}</div>
+                </div>
+                <div class="task-desc">承接人：${task.receiver || '暂无'}</div>
+                <div class="task-footer">
+                    <span style="color:${task.status==='待接单'?'#2d8cf0':task.status==='进行中'?'#ff9500':'#00c48c'}">${task.status}</span>
+                    ${task.status === '进行中' ? `<button class="btn btn-warning" onclick="toEvaluate(${task.id})">去验收评价</button>` : ''}
+                </div>
+            </div>
+            `;
+    });
+    document.getElementById('myPublishList').innerHTML = html || '<div style="text-align:center;padding:20px;color:#999;">暂无发布任务</div>';
+  }
+
+  // 渲染我承接的任务
+  function renderMyReceive() {
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let myTasks = tasks.filter(t => t.receiver === currentUser);
+    let html = '';
+    myTasks.forEach(task => {
+      html += `
+            <div class="task-item">
+                <div class="task-header">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-reward">¥${task.reward}</div>
+                </div>
+                <div class="task-desc">发布人：${task.publisher}</div>
+                <div class="task-footer">
+                    <span style="color:${task.status==='待接单'?'#2d8cf0':task.status==='进行中'?'#ff9500':'#00c48c'}">${task.status}</span>
+                </div>
+            </div>
+            `;
+    });
+    document.getElementById('myReceiveList').innerHTML = html || '<div style="text-align:center;padding:20px;color:#999;">暂无承接任务</div>';
+  }
+
+  // 去评价
+  function toEvaluate(id) {
+    currentEvaluateTaskId = id;
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let task = tasks.find(t => t.id === id);
+    document.getElementById('evaluateTaskInfo').innerHTML = `<div>任务：${task.title}（¥${task.reward}）</div>`;
+    showPage('evaluate');
+  }
+
+  // 设置星级
+  function setStar(num) {
+    currentStar = num;
+    document.querySelectorAll('.star').forEach((s, i) => {
+      s.style.color = i < num ? '#ffc107' : '#ccc';
+    });
+  }
+
+  // 提交评价
+  function submitEvaluate() {
+    if (!currentStar) {
+      showMsg('请选择星级');
+      return;
+    }
+    let content = document.getElementById('evaluateContent').value.trim();
+    let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+    let index = tasks.findIndex(t => t.id === currentEvaluateTaskId);
+    tasks[index].status = '已完成';
+    tasks[index].evaluate = { star: currentStar, content };
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+    showMsg('评价成功，任务完成');
+    showPage('my');
+  }
+
+  // 筛选任务
+  function filterTask() {
+    renderTaskHall();
+  }
+
+  // 消息提示
+  function showMsg(text) {
+    let div = document.createElement('div');
+    div.className = 'msg';
+    div.innerText = text;
+    document.body.appendChild(div);
+    setTimeout(() => {
+      document.body.removeChild(div);
+    }, 2000);
+  }
+
+  // 初始化
+  window.onload = function () {
+    let user = localStorage.getItem('currentUser');
+    if (user) {
+      currentUser = user;
+      document.getElementById('authModal').classList.add('hide');
+      document.getElementById('navbar').classList.remove('hide');
+      document.getElementById('mainContainer').classList.remove('hide');
+      document.getElementById('sidebarAvatar').innerText = user.charAt(0);
+      document.getElementById('sidebarName').innerText = user;
+      document.getElementById('infoName').value = user;
+      renderTaskHall();
+    }
+  }
+</script>
+</body>
+</html>
+
